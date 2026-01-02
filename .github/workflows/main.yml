@@ -1,0 +1,19 @@
+# GitHubRepoVersion.ps1
+# Configuración
+$owner = "miusuario"        # Cambia por tu usuario o org
+$repo  = "MiServicio"       # Cambia por tu repo
+
+# Obtener la última versión publicada desde la API de GitHub
+try {
+    $latestRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repo/releases/latest" -UseBasicParsing
+    $expectedVersion = $latestRelease.tag_name
+    Write-Host "Última versión publicada: $expectedVersion"
+    
+    # Guardar en archivo central para que los servidores la lean
+    $versionFile = "\\srv-central\VersionEsperada.txt"   # Ruta de red compartida
+    $expectedVersion | Out-File $versionFile -Force
+}
+catch {
+    Write-Error "Error al obtener versión desde GitHub: $_"
+    exit 1
+}
